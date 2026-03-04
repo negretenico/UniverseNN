@@ -1,12 +1,12 @@
 # UniverseNN: Memory Layout Discovery
 
-While preforming some bench marks for UniverseNN, I decided to run an experiemnet to showcase what the benefit would be when performing some computation on a Struct of Array (SoA) versus usinging an Array of Struct (AoS).
-
-When using a relatviely small number of steps n=1,000 and number of particlces m=100 we can still still see a nearly 20% increase in effieceny for SoA in comapriosn to AoS.
+I benchmarked UniverseNN using two memory layouts: Array of Structs (AoS) and Struct of Arrays (SoA).
+Even at n = 10,000 and m = 100, SoA was ~20% faster.
+At n = 100,000, it was still ~10% faster.
 
 This is because when we are using SOA we are only ever bringing in data that is actually releveant to the calculations.
 
-When we do
+AoS layout
 
 ```cpp
   for (size_t i = 0; i < n; ++i) {
@@ -21,7 +21,14 @@ When we do
   }
 ```
 
-it may look so much cleaner thatn doing someting like
+In an AoS layout, each bodies[i] likely contains position, velocity, mass, and possibly padding.
+
+Modern CPUs fetch memory in 64-byte cache lines.
+If we only need position and mass, velocity still comes along for the ride.
+
+That increases cache pressure and wastes bandwidth.
+
+SoA Layout
 
 ```cpp
   for (size_t i = 0; i < n; ++i) {
@@ -43,11 +50,9 @@ it may look so much cleaner thatn doing someting like
   }
 ```
 
-However, we must always rememebr that we are writing code not only for the other programmers but also the machine running them.
+In the SoA, verison of the algorithm, data is packed contiguously, and homogeounsly.
 
-CPU's communicate in terms of cache lines and we do not get the level of isolation in the AoS approach as we do the SoA apprahc because more data is polluting the cache line then is relevant.
-
-While intuitevly it may be appealing to load in a struct and perform the calculation there, if not all the data is relevant why bring it in?
+This way we are getting better spatial locality, and loading in fewer irrelevent bytes into the cache line.
 
 Alwasy try to remind yourself and your emotional support pickles.
 

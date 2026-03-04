@@ -1,11 +1,12 @@
 #include "PreSimulation.h"
 #include "PrintManager.h"
-#include "SimulationStep.h"
+#include "Simulation.h"
 #include <CLI/CLI.hpp>
 #include <chrono>
-
 using namespace Presimulation;
-using namespace Step;
+using namespace Simulation;
+
+
 
 int main(int argc, char** argv)
 {
@@ -16,40 +17,28 @@ int main(int argc, char** argv)
 	CLI11_PARSE(*appPtr, argc, argv);
 	Print::Banner(config.isSilent);
 	Print::Conditions(config.isVerbose);
-	if (config.isSoa) {
-		auto bodies = Presimulation::CreateHeavenlyBodyCollection(config.numParticles);
-	}
-	else {
-		auto bodies = CreateHeavenlyBodies(config.numParticles);
-	}
 	Print::Choice(config.isSoa);
 
-	// Run simulation with timing
-	auto startTime = std::chrono::high_resolution_clock::now();
+	// Create bodies once and delegate the stepping to handlers which will collect per-step timing.
 	double totalElapsed = 0.0;
+	auto startTime = std::chrono::high_resolution_clock::now();
 
 	if (config.isSoa) {
-		auto bodies = Presimulation::CreateHeavenlyBodyCollection(config.numParticles);
-		for (unsigned int i = 0; i < config.numSteps; ++i) {
-			auto stepStart = std::chrono::high_resolution_clock::now();
-			PairwiseSOA(bodies);
-			auto stepEnd = std::chrono::high_resolution_clock::now();
-			totalElapsed += std::chrono::duration<double>(stepEnd - stepStart).count();
-		}
-	}
-	else {
-		auto bodies = CreateHeavenlyBodies(config.numParticles);
-		for (unsigned int i = 0; i < config.numSteps; ++i) {
-			auto stepStart = std::chrono::high_resolution_clock::now();
-			PairwiseAOS(bodies);
-			auto stepEnd = std::chrono::high_resolution_clock::now();
-			totalElapsed += std::chrono::duration<double>(stepEnd - stepStart).count();
-		}
-	}
+		auto bodies = CreateHeavenlyBodyCollection(config.numParticles);
+		RunSOA(config.numSteps, bodies, totalElapsed, config.isParallel);
 
+		auto endTime = std::chrono::high_resolution_clock::now();
+		double wallClockTime = std::chrono::duration<double>(endTime - startTime).count();
+
+		// Print results (main owns wall-clock; handlers own per-step timing)
+		Print::Results(wallClockTime, totalElapsed, config.numSteps, config.numParticles, !config.isSilent);
+		return 0;
+	}
+	auto bodies = CreateHeavenlyBodies(config.numParticles);
+	RunAOS(config.numSteps, bodies, totalElapsed, config.isParallel);
 	auto endTime = std::chrono::high_resolution_clock::now();
 	double wallClockTime = std::chrono::duration<double>(endTime - startTime).count();
 
-	// Print results
+	// Print results (main owns wall-clock; handlers own per-step timing)
 	Print::Results(wallClockTime, totalElapsed, config.numSteps, config.numParticles, !config.isSilent);
 }

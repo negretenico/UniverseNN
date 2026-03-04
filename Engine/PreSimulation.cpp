@@ -9,8 +9,8 @@ namespace Presimulation {
 
 		auto appPtr = std::make_unique<CLI::App>("PreSimulation", "presimulation");
 		appPtr->add_flag("-s,--silent", config.isSilent, "Run the simulation without printing any output");
-		appPtr->add_flag("-p,--parallel", config.isParallel, "Run the simulation with multiple threads");
 		appPtr->add_flag("-v,--verbose", config.isVerbose, "Run the simulation with detailed output");
+		appPtr->add_flag("-p,--parallel", config.isParallel, "Run the simulation with multiple threads");
 		appPtr->add_flag("-l", config.isSoa, "Use Structure of Arrays (SoA) for particle data");
 		appPtr->add_option("--steps", config.numSteps, "Number of simulation steps to run")->check(CLI::PositiveNumber);
 		appPtr->add_option("--particles", config.numParticles, "Number of particles in the simulation")->check(CLI::PositiveNumber);
