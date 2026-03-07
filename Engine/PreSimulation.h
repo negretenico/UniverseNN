@@ -5,12 +5,13 @@
 
 namespace Presimulation {
 	struct Config {
+		unsigned int numSteps;
+		unsigned int numParticles;
 		bool isSilent;
 		bool isVerbose;
 		bool isSoa;
-		unsigned int numSteps;
-		unsigned int numParticles;
-		Config() : isSilent(false), isVerbose(false), isSoa(false), numSteps(100'000), numParticles(10'000) {};
+		bool isParallel;
+		Config() : isSilent(false), isParallel(false), isVerbose(false), isSoa(false), numSteps(100'000), numParticles(10'000) {};
 	};
 	std::unique_ptr<CLI::App> Setup(Config& config);
 	Model::HeavenlyBodies CreateHeavenlyBodies(const unsigned int numParticles);
