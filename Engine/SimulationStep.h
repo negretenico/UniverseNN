@@ -7,4 +7,8 @@ namespace Step {
 	void PairwiseSOA(Model::HeavenlyBodyCollection& coll);
 	void ParallelPairwiseAOS(Model::HeavenlyBodies& bodies);
 	void ParallelPairwiseSOA(Model::HeavenlyBodyCollection& coll);
+	void BarnesHutAOS(Model::HeavenlyBodies& bodies);
+	void BarnesHutSOA(Model::HeavenlyBodyCollection& coll);
+	void ParallelBarnesHutAOS(Model::HeavenlyBodies& bodies);
+	void ParallelBarnesHutSOA(Model::HeavenlyBodyCollection& coll);
 }

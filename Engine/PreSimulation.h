@@ -9,9 +9,10 @@ namespace Presimulation {
 		unsigned int numParticles;
 		bool isSilent;
 		bool isVerbose;
+		bool isBarnesHut;
 		bool isSoa;
 		bool isParallel;
-		Config() : isSilent(false), isParallel(false), isVerbose(false), isSoa(false), numSteps(100'000), numParticles(10'000) {};
+		Config() : isSilent(false), isParallel(false), isBarnesHut(false), isVerbose(false), isSoa(false), numSteps(100'000), numParticles(10'000) {};
 	};
 	std::unique_ptr<CLI::App> Setup(Config& config);
 	Model::HeavenlyBodies CreateHeavenlyBodies(const unsigned int numParticles);
